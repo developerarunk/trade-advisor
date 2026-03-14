@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade Advisor | Margin P/L Tracker</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); width: 100%; max-width: 480px; }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 5px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; font-weight: bold; }
+        
+        .investment-summary { background: #34495e; color: white; padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 20px; }
+        .investment-summary span { font-size: 18px; color: #f1c40f; font-weight: bold; }
+
+        .slider-section { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #e9ecef; }
+        .slider-header { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; font-weight: bold; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+
+        .trade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .panel { padding: 15px; border-radius: 10px; text-align: center; color: white; }
+        .buy-panel { background: #27ae60; }
+        .sell-panel { background: #c0392b; }
+        
+        .price-text { font-size: 20px; font-weight: bold; display: block; margin: 4px 0; }
+        .pl-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.3); }
+        .pl-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="text-align:center; color:#2c3e50;">⚡ Margin P/L Advisor</h2>
+    
+    <div class="input-row">
+        <div>
+            <label>Entry Price (₹)</label>
+            <input type="number" id="entry" value="1500" oninput="calculate()">
+        </div>
+        <div>
+            <label>Units (Qty)</label>
+            <input type="number" id="units" value="5" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="investment-summary">
+        Total Market Value: <br>₹<span id="totalValue">0</span>
+    </div>
+
+    <div class="slider-section">
+        <div class="slider-header"><span>Stop Loss (0.5%)</span><span id="slDisp">0.5%</span></div>
+        <input type="range" id="slRange" min="0.1" max="5" step="0.1" value="0.5" oninput="calculate()">
+    </div>
+
+    <div class="slider-section">
+        <div class="slider-header"><span>Target (1%)</span><span id="tgDisp">1%</span></div>
+        <input type="range" id="tgRange" min="0.1" max="10" step="0.1" value="1" oninput="calculate()">
+    </div>
+
+    <div class="trade-grid">
+        <div class="panel buy-panel">
+            <strong>BUY (Long)</strong>
+            <div class="pl-box">
+                <div class="pl-row"><span>Target Price:</span> <b id="bTgtP">0</b></div>
+                <div class="pl-row"><span>Profit:</span> <b id="bProfit" style="color:#fff;">+₹0</b></div>
+                <div style="height:10px;"></div>
+                <div class="pl-row"><span>SL Price:</span> <b id="bSlP">0</b></div>
+                <div class="pl-row"><span>Loss:</span> <b id="bLoss" style="color:#ffdada;">-₹0</b></div>
+            </div>
+        </div>
+
+        <div class="panel sell-panel">
+            <strong>SELL (Short)</strong>
+            <div class="pl-box">
+                <div class="pl-row"><span>Target Price:</span> <b id="sTgtP">0</b></div>
+                <div class="pl-row"><span>Profit:</span> <b id="sProfit" style="color:#fff;">+₹0</b></div>
+                <div style="height:10px;"></div>
+                <div class="pl-row"><span>SL Price:</span> <b id="sSlP">0</b></div>
+                <div class="pl-row"><span>Loss:</span> <b id="sLoss" style="color:#ffdada;">-₹0</b></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const entry = parseFloat(document.getElementById('entry').value) || 0;
+        const units = parseFloat(document.getElementById('units').value) || 0;
+        const slPer = parseFloat(document.getElementById('slRange').value);
+        const tgPer = parseFloat(document.getElementById('tgRange').value);
+
+        document.getElementById('slDisp').innerText = slPer + '%';
+        document.getElementById('tgDisp').innerText = tgPer + '%';
+
+        const totalValue = entry * units;
+        document.getElementById('totalValue').innerText = totalValue.toLocaleString();
+
+        if (entry > 0 && units > 0) {
+            const profitPerUnit = entry * (tgPer / 100);
+            const lossPerUnit = entry * (slPer / 100);
+
+            const totalP = (profitPerUnit * units).toFixed(2);
+            const totalL = (lossPerUnit * units).toFixed(2);
+
+            // BUY UI
+            document.getElementById('bTgtP').innerText = (entry + profitPerUnit).toFixed(2);
+            document.getElementById('bSlP').innerText = (entry - lossPerUnit).toFixed(2);
+            document.getElementById('bProfit').innerText = "+₹" + totalP;
+            document.getElementById('bLoss').innerText = "-₹" + totalL;
+
+            // SELL UI
+            document.getElementById('sTgtP').innerText = (entry - profitPerUnit).toFixed(2);
+            document.getElementById('sSlP').innerText = (entry + lossPerUnit).toFixed(2);
+            document.getElementById('sProfit').innerText = "+₹" + totalP;
+            document.getElementById('sLoss').innerText = "-₹" + totalL;
+        }
+    }
+    calculate();
+</script>
+
+</body>
+</html>
